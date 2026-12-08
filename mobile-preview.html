@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mobile preview (temporary)</title>
+    <!-- TEMPORARY: dev-only page for checking the hero outline on phone sizes.
+         Open http://localhost:5173/mobile-preview.html while `npm run dev` is running.
+         Not part of the production build; delete when done. -->
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #050506; color: #f4f1ea; font: 13px/1.4 "JetBrains Mono", ui-monospace, monospace; }
+      header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 16px 24px; border-bottom: 1px solid #2a2a2e; position: sticky; top: 0; background: #050506; z-index: 1; }
+      h1 { font-size: 14px; margin: 0 auto 0 0; letter-spacing: 2px; color: #ff4d3a; }
+      button, select { font: inherit; color: #f4f1ea; background: #0b0b0c; border: 2px solid #f4f1ea; padding: 6px 12px; cursor: pointer; }
+      button:hover { border-color: #ff4d3a; color: #ff4d3a; }
+      .row { display: flex; flex-wrap: wrap; gap: 32px; padding: 28px 24px 48px; align-items: flex-start; justify-content: center; }
+      figure { margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      figcaption { color: #8e8a83; }
+      figcaption b { color: #f4f1ea; font-weight: 600; }
+      .phone { border: 10px solid #1c1c20; border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 2px #2a2a2e, 0 30px 60px rgba(0,0,0,.6); background: #0b0b0c; }
+      .phone.tablet { border-radius: 24px; }
+      iframe { display: block; border: 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>MOBILE PREVIEW · TEMPORARY</h1>
+      <label>Zoom
+        <select id="zoom">
+          <option value="1">100%</option>
+          <option value="0.85">85%</option>
+          <option value="0.7" selected>70%</option>
+          <option value="0.55">55%</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="tablet" /> Show tablet</label>
+      <button id="reload" type="button">Reload all</button>
+    </header>
+    <div class="row" id="row"></div>
+
+    <script>
+      const DEVICES = [
+        { name: "Small Android", w: 360, h: 740 },
+        { name: "iPhone SE", w: 375, h: 667 },
+        { name: "iPhone 15", w: 393, h: 852 },
+        { name: "iPhone 15 Pro Max", w: 430, h: 932 },
+        { name: "iPad Mini", w: 768, h: 1024, tablet: true },
+      ];
+      const row = document.getElementById("row");
+      const zoomEl = document.getElementById("zoom");
+      const tabletEl = document.getElementById("tablet");
+
+      const qz = new URLSearchParams(location.search).get("zoom");
+      if (qz && [...zoomEl.options].some((o) => o.value === qz)) zoomEl.value = qz;
+
+      function render() {
+        const z = +zoomEl.value;
+        row.innerHTML = "";
+        for (const d of DEVICES) {
+          if (d.tablet && !tabletEl.checked) continue;
+          const fig = document.createElement("figure");
+          // the iframe keeps the real device size (so CSS breakpoints match); the wrapper scales it
+          fig.innerHTML = `
+            <div class="phone${d.tablet ? " tablet" : ""}" style="width:${d.w * z}px;height:${d.h * z}px">
+              <iframe src="/" title="${d.name} preview" width="${d.w}" height="${d.h}"
+                style="width:${d.w}px;height:${d.h}px;transform:scale(${z});transform-origin:0 0"></iframe>
+            </div>
+            <figcaption><b>${d.name}</b> · ${d.w}×${d.h}</figcaption>`;
+          row.appendChild(fig);
+        }
+      }
+      zoomEl.addEventListener("change", render);
+      tabletEl.addEventListener("change", render);
+      document.getElementById("reload").addEventListener("click", render);
+      render();
+    </script>
+  </body>
+</html>

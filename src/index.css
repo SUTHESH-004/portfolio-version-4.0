@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-display: Anton, Impact, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-jp: "Noto Sans JP", sans-serif;
+
+  --color-bg: #0b0b0c;
+  --color-ink: #f4f1ea;
+  --color-acc: #ff4d3a;
+  --color-mute: #8e8a83;
+  --color-soft: #b4b0a8;
+  --color-softer: #d6d2ca;
+  --color-line: #2a2a2e;
+  --color-panel: #141416;
+  --color-card: #1c1c20;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+  a {
+    color: inherit;
+  }
+  a:hover {
+    color: var(--color-acc);
+  }
+}
+
+/* Manga screen-tone dots */
+@utility tone {
+  background-image: radial-gradient(rgba(244, 241, 234, 0.09) 1.2px, transparent 1.4px);
+  background-size: 10px 10px;
+}
+
+/* Manga speed lines */
+@utility speed {
+  background-image: repeating-linear-gradient(100deg, rgba(255, 77, 58, 0) 0 22px, rgba(255, 77, 58, 0.16) 22px 24px);
+}
+
+@layer components {
+  .tw-btn {
+    @apply inline-flex min-h-8 cursor-pointer items-center gap-1.5 border-2 border-ink bg-bg/85 px-2.5 font-mono text-[10px] font-semibold tracking-wider text-ink uppercase backdrop-blur-sm transition-colors sm:min-h-10 sm:px-3.5 sm:text-xs;
+  }
+  .tw-btn:hover {
+    @apply border-acc text-acc;
+  }
+  .tw-btn:focus-visible {
+    @apply outline-2 outline-offset-2 outline-acc;
+  }
+  .tw-btn-pri {
+    @apply border-acc bg-acc text-bg hover:text-bg;
+  }
+}

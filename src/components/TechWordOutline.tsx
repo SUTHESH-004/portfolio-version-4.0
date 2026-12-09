@@ -31,6 +31,8 @@ type Props = {
   autoHide?: boolean;
   /** Show the Hide/Replay buttons. */
   controls?: boolean;
+  /** Replay the fly-in each time the stage scrolls back into view. */
+  replayOnScroll?: boolean;
   /** Figure height as a fraction of the stage height. */
   figureHeight?: number;
   /** Largest figure width as a fraction of the stage width on wide screens. */
@@ -62,6 +64,7 @@ export default function TechWordOutline({
   bothSides = true,
   autoHide = true,
   controls = true,
+  replayOnScroll = true,
   figureHeight = 0.95,
   figureMaxWidth = 0.5,
   figureMaxWidthNarrow = 0.62,
@@ -278,6 +281,24 @@ export default function TechWordOutline({
     });
     ro.observe(stage);
 
+    // replay the fly-in when the stage comes back into view after being scrolled away
+    let leftView = false;
+    const io = replayOnScroll
+      ? new IntersectionObserver(
+          ([entry]) => {
+            const inView = entry.isIntersecting && entry.intersectionRatio >= 0.15;
+            if (!inView) {
+              if (playedRef.current) leftView = true;
+            } else if (leftView) {
+              leftView = false;
+              play(true);
+            }
+          },
+          { threshold: [0, 0.15] },
+        )
+      : null;
+    io?.observe(stage);
+
     // wait for every weight of the web font so measured widths match what's drawn
     const fontsReady = document.fonts?.load
       ? Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(font(w, 13)))).catch(() => {})
@@ -297,8 +318,9 @@ export default function TechWordOutline({
       cancelAnimationFrame(raf); clearTimeout(auto); clearTimeout(rt);
       img.removeEventListener("load", start);
       ro.disconnect();
+      io?.disconnect();
     };
-  }, [src, words, accentWords, gap, size, bothSides, autoHide, fontFamily, inkRgb, accentRgb, figureHeight, figureMaxWidth, figureMaxWidthNarrow, sizeMix]);
+  }, [src, words, accentWords, gap, size, bothSides, autoHide, fontFamily, inkRgb, accentRgb, figureHeight, figureMaxWidth, figureMaxWidthNarrow, sizeMix, replayOnScroll]);
 
   const toggle = () => { cancelAutoRef.current(); setVisible((v) => !v); };
 
